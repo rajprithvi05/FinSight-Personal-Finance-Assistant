@@ -1,0 +1,10 @@
+.env
+**/target/
+**/node_modules/
+**/dist/
+.idea/
+*.iml
+.tools/
+.maven-repository/
+.npm-cache/
+.copilot-azure/

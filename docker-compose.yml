@@ -1,0 +1,68 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: finsight
+      POSTGRES_USER: ${DB_USERNAME:-finsight}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-finsight_dev}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  query-role-init:
+    image: postgres:16-alpine
+    environment:
+      PGHOST: db
+      PGDATABASE: finsight
+      PGUSER: ${DB_USERNAME:-finsight}
+      PGPASSWORD: ${DB_PASSWORD:-finsight_dev}
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:?Set AI_DB_PASSWORD in .env}
+    volumes:
+      - ./database/bootstrap-query-role.sql:/bootstrap-query-role.sql:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["psql -v ON_ERROR_STOP=1 -v reader_password=\"$${AI_DB_PASSWORD}\" -f /bootstrap-query-role.sql"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/finsight
+      DB_USERNAME: ${DB_USERNAME:-finsight}
+      DB_PASSWORD: ${DB_PASSWORD:-finsight_dev}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-2592000000}
+      AI_DB_URL: jdbc:postgresql://db:5432/finsight
+      AI_DB_USERNAME: finsight_query_reader
+      AI_DB_PASSWORD: ${AI_DB_PASSWORD:?Set AI_DB_PASSWORD in .env}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      DEMO_DATA_ENABLED: ${DEMO_DATA_ENABLED:-false}
+      DEMO_EMAIL: ${DEMO_EMAIL:-demo@finsight.local}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      query-role-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

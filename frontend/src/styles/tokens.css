@@ -1,0 +1,73 @@
+:root {
+  --dash-bg: #f3f6fb;
+  --dash-surface: #ffffff;
+  --dash-tile: #f3f4f6;
+  --dash-ink: #0b0b0d;
+  --dash-muted: #6b7280;
+  --dash-label: #9ca3af;
+  --dash-accent: #1677ff;
+  --dash-line: rgba(15, 23, 42, 0.07);
+  --dash-sidebar: #0b0b0d;
+  --dash-positive: #22c55e;
+  --dash-negative: #ef4444;
+  --dash-pink-start: #f472b6;
+  --dash-pink-end: #fbcfe8;
+  --dash-sky-start: #7dd3fc;
+  --dash-sky-end: #bae6fd;
+  --dash-lavender-start: #c4b5fd;
+  --dash-lavender-end: #ddd6fe;
+  --dash-peach: #fdba74;
+  --dash-blue-pale: #cfe0f8;
+}
+
+.dashboard-theme {
+  background:
+    radial-gradient(ellipse at 86% 0%, rgba(207, 224, 248, 0.55), transparent 35%),
+    linear-gradient(145deg, #f3f6fb 0%, #e9eff8 100%);
+  color: var(--dash-ink);
+}
+
+.dashboard-theme.dark {
+  --dash-bg: #0f1115;
+  --dash-surface: #171a21;
+  --dash-tile: #20232b;
+  --dash-ink: #f4f6fa;
+  --dash-muted: #a4acb9;
+  --dash-label: #87909f;
+  --dash-line: rgba(226, 232, 240, 0.10);
+  --dash-sidebar: #090a0d;
+  background:
+    radial-gradient(ellipse at 86% 0%, rgba(22, 119, 255, 0.09), transparent 35%),
+    linear-gradient(145deg, #0f1115 0%, #131720 100%);
+}
+
+.dashboard-theme :focus-visible {
+  outline: 2px solid rgba(22, 119, 255, 0.72);
+  outline-offset: 3px;
+}
+
+.dashboard-theme .dashboard-card {
+  transition:
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dashboard-theme .dashboard-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.1);
+}
+
+.dashboard-theme.dark .dashboard-card:hover {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-theme *,
+  .dashboard-theme *::before,
+  .dashboard-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

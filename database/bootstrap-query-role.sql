@@ -1,0 +1,12 @@
+SELECT format(
+    'CREATE ROLE finsight_query_reader LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS',
+    :'reader_password'
+)
+WHERE NOT EXISTS (
+    SELECT 1 FROM pg_roles WHERE rolname = 'finsight_query_reader'
+)
+\gexec
+
+ALTER ROLE finsight_query_reader
+    WITH LOGIN PASSWORD :'reader_password'
+    NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS;
