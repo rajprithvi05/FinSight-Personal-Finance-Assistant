@@ -8,3 +8,4 @@
 .maven-repository/
 .npm-cache/
 .copilot-azure/
+.neon
